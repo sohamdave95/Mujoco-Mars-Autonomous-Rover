@@ -1,0 +1,83 @@
+<mujoco model= "Robot Swarm Simulation">
+    <option gravity = "0 0 -3.71" timestep="0.0005" iterations="150" solver="Newton" tolerance="1e-10"/>
+    <compiler angle="degree" coordinate="local" inertiafromgeom="true"/>
+
+    <asset>
+        <texture name="skybox" type="skybox" builtin="gradient" rgb1=".2 .3 .4" rgb2="0 0 0" width="512" height="512"/>
+        <texture name="floor_tex" type="2d" builtin="checker" rgb1=".1 .1 .1" rgb2=".2 .2 .2" width="300" height="300"/>
+        <material name="floor_mat" texture="floor_tex" texrepeat="5 5" specular="0" shininess="0"/>
+        <hfield name="mars" file="procedural_mars.png" size="25 25 0.5 0.1"/>
+
+
+    </asset>
+
+    <worldbody>
+        <!-- <geom name="floor" type="plane" size="0 0 0.1" material="floor_mat" pos="0 0 0" contype="1" conaffinity="2"/> -->
+        <geom name="terrain" type="hfield" hfield="mars" rgba="0.5 0.5 0.5 1" pos="0 0 0"/>
+        <light directional="true" diffuse=".8 .8 .8" pos="0 0 5" dir="0 0 -1"/>
+
+        <geom name="target_pillar" type="cylinder" size="0.1 1.0" rgba="0 0.5 1 0.5" 
+                pos="19 -19 1.0" contype="0" conaffinity="0"  />
+
+        <body name="chassis" pos="0 0 1.0">
+            <freejoint/> 
+            
+            <geom name="mainbody" type="box" size="0.1 0.075 0.02" rgba="0.1 0.2 0.5 1" contype="2"/>
+
+            <site name="lidar"  pos="0.1 0 0.05" euler="0 95 0" size="0.01" rgba="0 1 0 1"/>
+
+            <site name="lidar2" pos="0.1 0 0.05" euler="60 100 0" size="0.01" rgba="0 1 0 1"/>
+
+            <site name="lidar3" pos="0.1 0 0.05" euler="-60 100 0" size="0.01" rgba="0 1 0 1"/>
+
+           
+            <camera name="chase_cam" target="chassis" pos="-0.5 0 0.5" euler="180 250 90"/>
+
+
+            
+
+            <body name="rleft_wheel" pos="0.1 0.1 0">
+                <joint name="left" type="hinge" axis="0 1 0" damping="0.1 " armature="0.05" />
+                <geom name="l_wheel_geom" type="cylinder" size="0.05 0.02" euler="90 0 0" rgba="0.8 0.8 0.8 1" contype="2" conaffinity="1" friction="2.0 0.05 0.01" />
+            </body>
+
+            <body name="rright_wheel" pos="0.1 -0.1 0">
+                <joint name="right" type="hinge" axis="0 1 0" damping="0.1" armature="0.05" />
+                <geom name="r_wheel_geom" type="cylinder" size="0.05 0.02" euler="90 0 0" rgba="0.8 0.8 0.8 1" contype="2" conaffinity="1" friction="2.0 0.05 0.01" />
+            </body>
+
+            <body name="fleft_wheel" pos="-0.1 0.1 0">
+                <joint name="fleft" type="hinge" axis="0 1 0" damping="0.1" armature="0.05" />
+                <geom name="fl_wheel_geom" type="cylinder" size="0.05 0.02" euler="90 0 0" rgba="0.8 0.8 0.8 1" contype="2" conaffinity="1" friction="2.0 0.05 0.01"/>
+            </body>
+
+            <body name="fright_wheel" pos="-0.1 -0.1 0">
+                <joint name="fright" type="hinge" axis="0 1 0" damping="0.1" armature="0.05"/>
+                <geom name="fr_wheel_geom" type="cylinder" size="0.05 0.02" euler="90 0 0" rgba="0.8 0.8 0.8 1" contype="2" conaffinity="1" friction="2.0 0.05 0.01"/>
+            </body>
+        </body>
+
+
+    </worldbody>
+
+
+    <actuator>
+        <motor name="left_rear"   joint="left"   gear="4" ctrlrange="-1 1"/>
+        <motor name="right_rear"  joint="right"  gear="4" ctrlrange="-1 1"/>
+        <motor name="left_front"  joint="fleft"  gear="4" ctrlrange="-1 1"/>
+        <motor name="right_front" joint="fright" gear="4" ctrlrange="-1 1"/>
+    </actuator>
+
+    <sensor>
+        <jointpos name="left_pos_sensor" joint="left"/>
+        <jointpos name="right_pos_sensor" joint="right"/>
+        <rangefinder name="lidar_sensor" site="lidar"/>
+        <rangefinder name="lidar2" site="lidar2"/> 
+        <rangefinder name="lidar3" site="lidar3"/>
+      
+    </sensor>
+
+
+
+
+</mujoco>
